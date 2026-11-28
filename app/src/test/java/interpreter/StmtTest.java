@@ -32,8 +32,7 @@ public class StmtTest {
     void testNopStmt() throws MyException {
         PrgState state = PrgState.of(new NopStmt());
         IStmt nop = new NopStmt();
-        PrgState resultState = nop.execute(state);
-        assertSame(state, resultState);
+        assertTrue(nop.execute(state).isEmpty());
     }
 
     @Test

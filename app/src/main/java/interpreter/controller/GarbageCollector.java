@@ -25,8 +25,6 @@ public final class GarbageCollector {
         boolean changed;
         do {
             changed = false;
-            // Find any address in the heap whose key is currently in 'reachable'
-            // and whose value is a RefValue whose address is NOT yet in 'reachable'.
             Set<Integer> newAddresses = heap.entrySet().stream()
                     .filter(e -> reachable.contains(e.getKey()))
                     .map(Map.Entry::getValue)

@@ -6,6 +6,8 @@ import interpreter.model.PrgState;
 import interpreter.model.stmt.IStmt;
 import interpreter.repository.IRepository;
 
+import java.util.Optional;
+
 public class Controller {
     private IRepository repo;
     private boolean displayFlag = false;
@@ -19,7 +21,7 @@ public class Controller {
         this.displayFlag = value;
     }
 
-    public PrgState oneStep(PrgState state) throws MyException {
+    public Optional<PrgState> oneStep(PrgState state) throws MyException {
         var stack = state.getExeStack();
         if (stack.isEmpty()) {
             throw new StatementException("program state stack is empty");
