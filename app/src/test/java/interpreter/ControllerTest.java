@@ -29,15 +29,15 @@ public class ControllerTest {
     @TempDir
     Path dir;
 
-    private PrgState run(IStmt stmt) throws MyException {
+    private PrgState run(IStmt stmt) throws MyException, InterruptedException {
         PrgState state = PrgState.of(stmt);
-        var repo = new Repository(state , dir.resolve("log.txt").toString());
-        new Controller(repo , false).allStep();
+        var repo = new Repository(state, dir.resolve("log.txt").toString());
+        new Controller(repo, false).allStep();
         return state;
     }
 
     @Test
-    void testExample1() throws MyException {
+    void testExample1() throws MyException, InterruptedException {
         // Ex1: int v; v = 2; print(v)
         IStmt ex1 = new CompStmt(new VarDeclStmt("v", new IntType()),
                 new CompStmt(new AssignStmt("v", new ValueExp(new IntValue(2))),
@@ -45,7 +45,7 @@ public class ControllerTest {
 
         PrgState state = PrgState.of(ex1);
         IRepository repo = new Repository(state, dir.resolve("log1.txt").toString());
-        Controller controller = new Controller(repo , false);
+        Controller controller = new Controller(repo, false);
 
         controller.allStep();
 
@@ -56,7 +56,7 @@ public class ControllerTest {
     }
 
     @Test
-    void testExample2() throws MyException {
+    void testExample2() throws MyException, InterruptedException {
         // Ex2: int a; int b; a = 2 + 3 * 5; b = a + 1; print(b)
         IStmt ex2 = new CompStmt(new VarDeclStmt("a", new IntType()),
                 new CompStmt(new VarDeclStmt("b", new IntType()),
@@ -71,7 +71,7 @@ public class ControllerTest {
 
         PrgState state = PrgState.of(ex2);
         IRepository repo = new Repository(state, dir.resolve("log2.txt").toString());
-        Controller controller = new Controller(repo , false);
+        Controller controller = new Controller(repo, false);
 
         controller.allStep();
 
@@ -83,7 +83,7 @@ public class ControllerTest {
     }
 
     @Test
-    void testExample3() throws MyException {
+    void testExample3() throws MyException, InterruptedException {
         // Ex3: bool a; int v; a = true; (if a then v = 2 else v = 3); print(v)
         IStmt ex3 = new CompStmt(new VarDeclStmt("a", new BoolType()),
                 new CompStmt(new VarDeclStmt("v", new IntType()),
@@ -95,7 +95,7 @@ public class ControllerTest {
 
         PrgState state = PrgState.of(ex3);
         IRepository repo = new Repository(state, dir.resolve("log3.txt").toString());
-        Controller controller = new Controller(repo , false);
+        Controller controller = new Controller(repo, false);
 
         controller.allStep();
 
@@ -121,9 +121,9 @@ public class ControllerTest {
 
         PrgState state = PrgState.of(divisionByZero);
         IRepository repo = new Repository(state, dir.resolve("log_div.txt").toString());
-        Controller controller = new Controller(repo , false);
+        Controller controller = new Controller(repo, false);
 
-        assertThrows(MyException.class, () -> {controller.allStep();});
+        assertThrows(MyException.class, controller::allStep);
     }
 
     @Test
@@ -131,28 +131,24 @@ public class ControllerTest {
         PrgState state = PrgState.of(new NopStmt());
         state.getExeStack().pop();
 
-        IRepository repo = new Repository(state, dir.resolve("log_empty.txt").toString());
-        Controller controller = new Controller(repo , false);
-
-
-        assertThrows(MyException.class, () -> controller.oneStep(state));
+        assertThrows(MyException.class, state::oneStep);
     }
 
     @Test
-    void  fileExampleReadsBothNumbersAndClosesTheFile() throws Exception{
+    void fileExampleReadsBothNumbersAndClosesTheFile() throws Exception {
         Path in = dir.resolve("test.in");
-        Files.writeString(in , "15\n 50\n");
+        Files.writeString(in, "15\n 50\n");
         PrgState s = run(Examples.fileExample(in.toString()));
         assertEquals(new IntValue(15), s.getOut().get(0));
-        assertEquals(new IntValue(50) , s.getOut().get(1));
+        assertEquals(new IntValue(50), s.getOut().get(1));
         assertTrue(s.getFileTable().toMap().isEmpty());
     }
 
     @Test
-    void logFileContainsTheFourSectionsInOrder() throws Exception{
+    void logFileContainsTheFourSectionsInOrder() throws Exception {
         run(Examples.EX1);
         String log = Files.readString(dir.resolve("log.txt"));
-        int a = log.indexOf("ExeStack:") , b = log.indexOf("SymTable:"), c = log.indexOf("Out:"), d = log.indexOf("FileTable:");
+        int a = log.indexOf("ExeStack:"), b = log.indexOf("SymTable:"), c = log.indexOf("Out:"), d = log.indexOf("FileTable:");
         assertTrue(0 <= a && a < b && b < c && c < d);
     }
 }

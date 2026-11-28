@@ -31,7 +31,7 @@ public class Repository implements IRepository {
     }
 
     @Override
-    public void logPrgStateExec(PrgState state) throws MyException {
+    public synchronized void logPrgStateExec(PrgState state) throws MyException {
         try (PrintWriter logFile = new PrintWriter(new BufferedWriter(new FileWriter(logFilePath, true)))) {
             logFile.println(state.toLogString());
         } catch (IOException e) {

@@ -165,7 +165,7 @@ public class StmtTest {
     }
 
     @Test
-    void testWhileLoopZeroTimes() throws MyException {
+    void testWhileLoopZeroTimes() throws MyException, InterruptedException {
         // v = 5; while (v < 5) { print(v); v = v + 1; }
         IStmt ex = new CompStmt(
                 new VarDeclStmt("v", new IntType()),
@@ -190,7 +190,7 @@ public class StmtTest {
     }
 
     @Test
-    void testWhileLoopSeveralTimes() throws MyException {
+    void testWhileLoopSeveralTimes() throws MyException, InterruptedException {
         // v = 3; while (v > 0) { print(v); v = v - 1; }
         IStmt ex = new CompStmt(
                 new VarDeclStmt("v", new IntType()),

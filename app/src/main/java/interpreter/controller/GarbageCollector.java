@@ -4,6 +4,7 @@ import interpreter.model.value.IValue;
 import interpreter.model.value.RefValue;
 
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -11,7 +12,6 @@ import java.util.stream.Collectors;
 public final class GarbageCollector {
     private GarbageCollector() {}
 
-    /** The addresses that occur in the RefValues of the SymTable. */
     public static Set<Integer> getAddrFromSymTable(Collection<IValue> symTableValues) {
         return symTableValues.stream()
                 .filter(v -> v instanceof RefValue)
@@ -19,9 +19,8 @@ public final class GarbageCollector {
                 .collect(Collectors.toSet());
     }
 
-    /** Helper to find all addresses reachable from roots, including transitively through the heap. */
     public static Set<Integer> reachableAddresses(Set<Integer> roots, Map<Integer, IValue> heap) {
-        Set<Integer> reachable = new java.util.HashSet<>(roots);
+        Set<Integer> reachable = new HashSet<>(roots);
         boolean changed;
         do {
             changed = false;
@@ -42,7 +41,6 @@ public final class GarbageCollector {
         return reachable;
     }
 
-    /** SAFE: keeps the locations reachable from the SymTable and transitively through the heap. */
     public static Map<Integer, IValue> safeGarbageCollector(Set<Integer> symTableAddr,
                                                             Map<Integer, IValue> heap) {
         Set<Integer> reachable = reachableAddresses(symTableAddr, heap);
