@@ -10,9 +10,9 @@ import java.util.Optional;
 
 public class Controller {
     private IRepository repo;
-    private boolean displayFlag = false;
+    private boolean displayFlag;
 
-    public Controller(IRepository repo , boolean displayFlag) {
+    public Controller(IRepository repo, boolean displayFlag) {
         this.repo = repo;
         this.displayFlag = displayFlag;
     }
@@ -31,13 +31,12 @@ public class Controller {
     }
 
     public void allStep() throws MyException {
-        PrgState prg = repo.getCurrentPrg();
+        PrgState prg = repo.getPrgList().get(0);
         displayCurrentState(prg);
         while (!prg.getExeStack().isEmpty()) {
             oneStep(prg);
-            repo.logPrgStateExec();
+            repo.logPrgStateExec(prg);
 
-            // Switch to safeGarbageCollector
             prg.getHeap().setContent(
                     GarbageCollector.safeGarbageCollector(
                             GarbageCollector.getAddrFromSymTable(prg.getSymTable().toMap().values()),
@@ -45,7 +44,7 @@ public class Controller {
                     )
             );
 
-            repo.logPrgStateExec();
+            repo.logPrgStateExec(prg);
             displayCurrentState(prg);
         }
     }

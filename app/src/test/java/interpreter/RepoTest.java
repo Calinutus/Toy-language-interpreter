@@ -8,6 +8,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -17,20 +19,30 @@ public class RepoTest {
     Path dir;
 
     @Test
-    void testGetCrtPrg() {
+    void testInitialPrgList() {
         PrgState initialState = PrgState.of(new NopStmt());
         IRepository repo = new Repository(initialState, dir.resolve("log1.txt").toString());
-        assertEquals(initialState, repo.getCurrentPrg());
+
+        List<PrgState> list = repo.getPrgList();
+        assertEquals(1, list.size());
+        assertEquals(initialState, list.get(0));
     }
 
     @Test
-    void testAddState(){
+    void testSetPrgListAndDefensiveCopy() {
         PrgState initialState = PrgState.of(new NopStmt());
         IRepository repo = new Repository(initialState, dir.resolve("log2.txt").toString());
 
         PrgState secondState = PrgState.of(new NopStmt());
+        List<PrgState> updated = new ArrayList<>();
+        updated.add(initialState);
+        updated.add(secondState);
 
-        repo.add(secondState);
-        assertEquals(initialState, repo.getCurrentPrg());
+        repo.setPrgList(updated);
+        updated.clear();
+
+        assertEquals(2, repo.getPrgList().size());
+        assertEquals(initialState, repo.getPrgList().get(0));
+        assertEquals(secondState, repo.getPrgList().get(1));
     }
 }

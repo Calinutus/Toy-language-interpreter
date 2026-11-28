@@ -11,31 +11,31 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Repository implements IRepository {
-    private final List<PrgState> states = new ArrayList<>();
+    private List<PrgState> prgList;
     private final String logFilePath;
 
-    public Repository(PrgState initialState, String logFilePath) {
-        states.add(initialState);
+    public Repository(PrgState mainProgram, String logFilePath) {
+        this.prgList = new ArrayList<>();
+        this.prgList.add(mainProgram);
         this.logFilePath = logFilePath;
     }
 
     @Override
-    public PrgState getCurrentPrg() {
-        return states.getFirst();
+    public List<PrgState> getPrgList() {
+        return new ArrayList<>(prgList);
     }
 
     @Override
-    public void add(PrgState state) {
-        states.add(state);
+    public void setPrgList(List<PrgState> prgList) {
+        this.prgList = new ArrayList<>(prgList);
     }
 
     @Override
-    public void logPrgStateExec() throws MyException {
-        try (var logFile = new PrintWriter(
-                new BufferedWriter(new FileWriter(logFilePath, true)))) {
-            logFile.println(getCurrentPrg().toLogString());
+    public void logPrgStateExec(PrgState state) throws MyException {
+        try (PrintWriter logFile = new PrintWriter(new BufferedWriter(new FileWriter(logFilePath, true)))) {
+            logFile.println(state.toLogString());
         } catch (IOException e) {
-            throw new MyException("cannot write the log file " + logFilePath + ": " + e.getMessage());
+            throw new MyException("Failed to write log file: " + e.getMessage());
         }
     }
 }
