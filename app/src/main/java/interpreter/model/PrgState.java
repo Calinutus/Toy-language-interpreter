@@ -1,14 +1,20 @@
 package interpreter.model;
 
+import interpreter.exceptions.MyException;
+import interpreter.exceptions.StatementException;
 import interpreter.model.adt.*;
 import interpreter.model.stmt.IStmt;
 import interpreter.model.value.IValue;
 import interpreter.model.value.StringValue;
 
 import java.io.BufferedReader;
+import java.util.Optional;
 import java.util.TreeMap;
 
 public class PrgState {
+    private final int id;
+    private static int nextId = 1;
+
     private IStack<IStmt> exeStack;
     private IDictionary<String, IValue> symTable;
     private IList<IValue> out;
@@ -16,7 +22,19 @@ public class PrgState {
     private IHeap heap;
     private IStmt originalProgram;
 
-    public PrgState(IStack<IStmt> stk, IDictionary<String, IValue> symblTbl, IList<IValue> ot, IDictionary<StringValue, BufferedReader> ftbl, IHeap theap,IStmt prg) {
+    private static synchronized int newId() {
+        return nextId++;
+    }
+
+    public PrgState(
+            IStack<IStmt> stk,
+            IDictionary<String, IValue> symblTbl,
+            IList<IValue> ot,
+            IDictionary<StringValue, BufferedReader> ftbl,
+            IHeap theap,
+            IStmt prg
+    ) {
+        this.id = newId();
         this.exeStack = stk;
         this.symTable = symblTbl;
         this.out = ot;
@@ -36,9 +54,27 @@ public class PrgState {
                 program
         );
     }
+
+    public int getId() {
+        return id;
+    }
+
+    public boolean isNotCompleted() {
+        return !exeStack.isEmpty();
+    }
+
+    public Optional<PrgState> oneStep() throws MyException {
+        if (exeStack.isEmpty()) {
+            throw new StatementException("program state stack is empty");
+        }
+        IStmt crtStmt = exeStack.pop();
+        return crtStmt.execute(this);
+    }
+
     public IStack<IStmt> getExeStack() {
         return exeStack;
     }
+
     public void setExeStack(IStack<IStmt> exeStack) {
         this.exeStack = exeStack;
     }
@@ -46,6 +82,7 @@ public class PrgState {
     public IDictionary<String, IValue> getSymTable() {
         return symTable;
     }
+
     public void setSymTable(IDictionary<String, IValue> symTable) {
         this.symTable = symTable;
     }
@@ -53,29 +90,38 @@ public class PrgState {
     public IList<IValue> getOut() {
         return out;
     }
+
     public void setOut(IList<IValue> out) {
         this.out = out;
     }
 
-    public IDictionary<StringValue , BufferedReader> getFileTable(){
+    public IDictionary<StringValue, BufferedReader> getFileTable() {
         return fileTable;
     }
 
-    public void setFileTable(IDictionary<StringValue , BufferedReader> fileTable){ this.fileTable = fileTable;}
+    public void setFileTable(IDictionary<StringValue, BufferedReader> fileTable) {
+        this.fileTable = fileTable;
+    }
 
-    public IHeap getHeap() {return heap;}
+    public IHeap getHeap() {
+        return heap;
+    }
 
-    public void setHeap(IHeap heap) {this.heap = heap;}
+    public void setHeap(IHeap heap) {
+        this.heap = heap;
+    }
 
     public IStmt getOriginalProgram() {
         return originalProgram;
     }
+
     public void setOriginalProgram(IStmt originalProgram) {
         this.originalProgram = originalProgram;
     }
 
     public String toLogString() {
         StringBuilder log = new StringBuilder();
+        log.append("Id: ").append(id).append("\n");
         log.append("ExeStack:\n").append(exeStack.toString()).append("\n");
         log.append("SymTable:\n").append(symTable.toString()).append("\n");
         log.append("Out:\n").append(out.toString()).append("\n");
@@ -88,10 +134,10 @@ public class PrgState {
         return log.toString();
     }
 
-
     @Override
     public String toString() {
-        return "ExeStack:\n" + exeStack.toString() +
+        return "Id: " + id + "\n" +
+                "ExeStack:\n" + exeStack.toString() +
                 "\nSymTable:\n" + symTable.toString() +
                 "\nOut:\n" + out.toString() +
                 "\nFileTable:\n" + fileTable.toString() +
