@@ -119,7 +119,7 @@ public class StmtTest {
         );
         PrgState state = PrgState.of(ex);
         IRepository repo = new Repository(state, dir.resolve("log_stmt.txt").toString());
-        Controller controller = new Controller(repo , false);
+        Controller controller = new Controller(repo, false);
 
         assertThrows(MyException.class, controller::allStep);
     }
@@ -218,11 +218,75 @@ public class StmtTest {
         Controller controller = new Controller(repo, false);
         controller.allStep();
 
-
         var out = state.getOut();
         assertEquals(3, out.size());
         assertEquals(new IntValue(3), out.get(0));
         assertEquals(new IntValue(2), out.get(1));
         assertEquals(new IntValue(1), out.get(2));
+    }
+
+    @Test
+    void forkCreatesAChildWithACopyOfTheSymTableAndTheSharedStructures() throws MyException {
+        PrgState parent = PrgState.of(new NopStmt());
+        new VarDeclStmt("v", new IntType()).execute(parent);
+        var body = new AssignStmt("v", new ValueExp(new IntValue(32)));
+        PrgState child = new ForkStmt(body).execute(parent).orElseThrow();
+
+        assertNotEquals(parent.getId(), child.getId());
+        assertSame(parent.getHeap(), child.getHeap()); // shared
+        assertSame(parent.getOut(), child.getOut()); // shared
+        assertSame(parent.getFileTable(), child.getFileTable()); // shared
+        assertNotSame(parent.getSymTable(), child.getSymTable()); // a copy
+
+        child.oneStep(); // v = 32 in the child
+        assertEquals(new IntValue(32), child.getSymTable().lookup("v"));
+        assertEquals(new IntValue(0), parent.getSymTable().lookup("v"));
+    }
+
+    @Test
+    void forkIsolatesSymTableInBothDirectionsAndAssignsDistinctIds() throws MyException {
+        PrgState parent = PrgState.of(new NopStmt());
+        new VarDeclStmt("v", new IntType()).execute(parent);
+
+        PrgState child1 = new ForkStmt(new AssignStmt("v", new ValueExp(new IntValue(32))))
+                .execute(parent)
+                .orElseThrow();
+
+        // Mutate parent after fork: child1 should keep its own copied SymTable
+        new AssignStmt("v", new ValueExp(new IntValue(99))).execute(parent);
+
+        // Fork again from child1 to verify nested fork IDs and separate stacks
+        PrgState child2 = new ForkStmt(new AssignStmt("v", new ValueExp(new IntValue(50))))
+                .execute(child1)
+                .orElseThrow();
+
+        assertNotEquals(parent.getId(), child1.getId());
+        assertNotEquals(parent.getId(), child2.getId());
+        assertNotEquals(child1.getId(), child2.getId());
+        assertNotSame(parent.getExeStack(), child1.getExeStack());
+        assertNotSame(child1.getExeStack(), child2.getExeStack());
+
+        child1.oneStep();
+        child2.oneStep();
+
+        assertEquals(new IntValue(99), parent.getSymTable().lookup("v"));
+        assertEquals(new IntValue(32), child1.getSymTable().lookup("v"));
+        assertEquals(new IntValue(50), child2.getSymTable().lookup("v"));
+    }
+
+    @Test
+    void forkSharesOutMutationsAcrossParentAndChild() throws MyException {
+        PrgState parent = PrgState.of(new NopStmt());
+        new PrintStmt(new ValueExp(new IntValue(1))).execute(parent);
+
+        PrgState child = new ForkStmt(new PrintStmt(new ValueExp(new IntValue(2))))
+                .execute(parent)
+                .orElseThrow();
+
+        child.oneStep();
+
+        assertEquals(2, parent.getOut().size());
+        assertEquals(new IntValue(1), parent.getOut().get(0));
+        assertEquals(new IntValue(2), parent.getOut().get(1));
     }
 }
