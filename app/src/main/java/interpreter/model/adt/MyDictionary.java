@@ -5,44 +5,52 @@ import interpreter.exceptions.ADTException;
 import java.util.HashMap;
 import java.util.Map;
 
-public class MyDictionary<K , V> implements IDictionary<K , V>{
-    private Map<K , V> map= new HashMap<>();
+public class MyDictionary<K, V> implements IDictionary<K, V> {
+    private Map<K, V> map = new HashMap<>();
+
     @Override
-    public boolean isDefined(K key){
+    public synchronized boolean isDefined(K key) {
         return map.containsKey(key);
     }
 
     @Override
-    public void put(K key ,V value){
-        map.put(key , value);
+    public synchronized void put(K key, V value) {
+        map.put(key, value);
     }
 
     @Override
-    public void update(K key,V value) throws ADTException{
-        if(!(map.containsKey(key))) throw new ADTException("Key" + key + "is not defined");
-        map.put(key , value);
+    public synchronized void update(K key, V value) throws ADTException {
+        if (!map.containsKey(key)) throw new ADTException("Key" + key + "is not defined");
+        map.put(key, value);
     }
 
     @Override
-    public void remove(K key) throws ADTException{
-        if(!(map.containsKey(key))) throw new ADTException("Key" + key + "is not defined");
+    public synchronized void remove(K key) throws ADTException {
+        if (!map.containsKey(key)) throw new ADTException("Key" + key + "is not defined");
         map.remove(key);
     }
 
     @Override
-    public V lookup(K key) throws ADTException{
+    public synchronized V lookup(K key) throws ADTException {
         V value = map.get(key);
-        if(value == null)throw new ADTException("Key" + key + "is not defined");
+        if (value == null) throw new ADTException("Key" + key + "is not defined");
         return value;
     }
 
     @Override
-    public Map<K , V> toMap(){
+    public synchronized Map<K, V> toMap() {
         return Map.copyOf(map);
     }
 
     @Override
-    public String toString(){
+    public synchronized IDictionary<K, V> copy() {
+        MyDictionary<K, V> copyDict = new MyDictionary<>();
+        copyDict.map = new HashMap<>(this.map);
+        return copyDict;
+    }
+
+    @Override
+    public synchronized String toString() {
         return map.toString();
     }
 }
