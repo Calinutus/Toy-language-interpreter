@@ -1,7 +1,9 @@
 package interpreter;
 
 import interpreter.controller.Controller;
+import interpreter.exceptions.MyException;
 import interpreter.model.PrgState;
+import interpreter.model.adt.MyDictionary;
 import interpreter.model.stmt.IStmt;
 import interpreter.repository.Repository;
 import interpreter.view.Examples;
@@ -24,7 +26,14 @@ public class Main {
                 Examples.EX8,
                 Examples.EX9,
                 Examples.EX10,
-                Examples.EX11
+                Examples.EX11,
+                Examples.EX12,
+                Examples.EX13,
+                Examples.EX14,
+                Examples.EX15,
+                Examples.EX16,
+                Examples.EX17,
+                Examples.EX18
         );
 
         TextMenu menu = new TextMenu();
@@ -32,8 +41,15 @@ public class Main {
 
         for (int i = 0; i < programs.size(); i++) {
             IStmt program = programs.get(i);
+            try {
+                program.typecheck(new MyDictionary<>());
+            } catch (MyException e) {
+                System.out.println("Program " + (i + 1) + " rejected: " + e.getMessage());
+                continue;
+            }
+
             var repo = new Repository(PrgState.of(program), "log" + (i + 1) + ".txt");
-            var controller = new Controller(repo , true);
+            var controller = new Controller(repo, true);
             controller.setDisplayFlag(true);
 
             menu.addCommand(new RunExample(
