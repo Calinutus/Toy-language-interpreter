@@ -10,7 +10,17 @@ import interpreter.model.value.BoolValue;
 import interpreter.model.value.IntValue;
 import interpreter.model.value.StringValue;
 
+import java.util.List;
+
 public class Examples {
+    public static List<IStmt> all() {
+        return List.of(
+                EX1, EX2, EX3, EX4, EX5, EX6,
+                EX7, EX8, EX9, EX10, EX11,
+                EX12, EX13, EX14, EX15, EX16, EX17, EX18
+        );
+    }
+
     // Ex1: int v; v = 2; print(v)
     public static final IStmt EX1 = new CompStmt(
             new VarDeclStmt("v", new IntType()),
