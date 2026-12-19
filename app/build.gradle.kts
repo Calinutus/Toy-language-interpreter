@@ -1,5 +1,6 @@
 plugins {
     application
+    id("org.openjfx.javafxplugin") version "0.1.0"
 }
 repositories {
     mavenCentral()
@@ -13,8 +14,12 @@ java {
         languageVersion = JavaLanguageVersion.of(25)
     }
 }
+javafx {
+    version = "25"
+    modules = listOf("javafx.controls", "javafx.fxml")
+}
 application {
-    mainClass = "interpreter.Main"
+    mainClass = "interpreter.view.gui.GuiMain"
 }
 tasks.named<JavaExec>("run") {
     standardInput = System.`in` // keyboard input for the text menu
@@ -23,3 +28,10 @@ tasks.named<JavaExec>("run") {
 tasks.named<Test>("test") {
     useJUnitPlatform()
 }
+tasks.register<JavaExec>("runText") {
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass = "interpreter.Main"
+    standardInput = System.`in`
+    workingDir = rootDir
+}
+
